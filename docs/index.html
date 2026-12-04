@@ -1,55 +1,287 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video-RSI · Recursive Self-Improvement for Video Understanding</title>
-<meta name="description" content="Video-RSI evolves the executable harness of video understanding agents through active investigation and cost-aware selection, with model weights frozen.">
-<meta name="theme-color" content="#f3f7ef"><meta property="og:title" content="Video-RSI: Recursive Self-Improvement via Harness Evolution"><meta property="og:description" content="Recursive Self-Improvement of Video Understanding Agents via Harness Evolution."><meta property="og:type" content="website"><meta property="og:image" content="https://bingjunluo.github.io/Video-RSI/assets/overview.png">
-<meta property="og:url" content="https://bingjunluo.github.io/Video-RSI/"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/Video-RSI/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/Video-RSI/academic.css"><script src="/Video-RSI/academic.js" defer></script><script src="/Video-RSI/github-stars.js" defer></script>
-<link rel="canonical" href="https://bingjunluo.github.io/Video-RSI/"><style>.gif-workflow{max-width:1100px;margin-top:14px}.gif-workflow picture,.gif-workflow img{display:block;width:100%;height:auto}</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9fc">
+  <meta name="description" content="FrameRouter allocates question-specific frame budgets for long-video understanding while preserving the same average budget.">
+  <meta property="og:title" content="FrameRouter · NeurIPS 2026">
+  <meta property="og:description" content="Frame Budget Routing for Long-Video Understanding on Video-MME-v2 and Beyond.">
+  <meta property="og:type" content="website">
+  <title>FrameRouter · NeurIPS 2026</title>
+  <link rel="stylesheet" href="site.css?v=ring-motion">
+  <script src="site.js?v=ring-motion" defer></script>
+</head>
 <body>
-<a class="skip" href="#abstract">Skip to content</a>
-<header class="publication-header container">
-<h1>Video-RSI: Recursive Self-Improvement of Video Understanding Agents via Harness Evolution</h1>
-<p class="publication-venue">arXiv Preprint · September 2026</p>
-<p class="authors"><span>Bingjun Luo<sup>1</sup></span><span>Jialin Guo<sup>2</sup></span><span>Siqi Li<sup>1</sup></span></p>
-<p class="affiliations"><span><sup>1</sup> Tsinghua University</span><span><sup>2</sup> Harbin Engineering University</span></p>
-<div class="publication-links" aria-label="Paper resources">
-<a class="button paper-button" data-analytics-target="button-paper" href="https://arxiv.org/pdf/2609.37950" target="_blank" rel="noopener noreferrer"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8.5 12h7M8.5 16h5"/></svg><span>Paper</span></a>
-<a class="button" data-analytics-target="button-code" href="https://github.com/bingjunluo/Video-RSI" target="_blank" rel="noopener noreferrer"><svg class="brand-github" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.09.67-3.74-1.31-3.74-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.69 2.6 1.2 3.23.92.1-.72.39-1.2.7-1.48-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.22-5.08 5.49.4.35.75 1.02.75 2.06V22c0 .29.2.64.76.53A11.1 11.1 0 0 0 12 .9z"/></svg><span>Code</span></a>
-<a class="button" data-analytics-target="button-huggingface" href="https://huggingface.co/papers/2609.37950" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zM12 5v15"/></svg><span>Hugging Face</span></a>
-<a class="button star-button" href="https://github.com/bingjunluo/Video-RSI" target="_blank" rel="noopener noreferrer" data-analytics-target="button-star"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.78 5.63L21 9.54l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91z"/></svg><span>Star</span><span id="star-count" aria-label="Repository stars">—</span></a>
-</div>
-<p class="paper-summary">A video understanding agent improves its own evidence acquisition<br class="desktop-break"> through harness evolution, with model weights frozen.</p>
-</header>
-<main id="main">
-<section class="visual-teaser container gif-workflow" id="workflow" aria-label="Animated Video-RSI framework">
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="/Video-RSI/assets/workflow-poster.png?v=ab1cb4f00a"><img src="/Video-RSI/assets/workflow.gif?v=ab1cb4f00a" width="1200" height="801" alt="Solver execution, failure hypotheses, targeted queries, diagnosis, harness revision, and cost-aware selection. The retained harness is used in the next round." fetchpriority="high"></picture>
-<p class="sr-only">Illustrative mechanism sequence, not a recorded experimental case. The Editor actively investigates training videos. Model weights remain frozen. Private evaluation supplies aggregate feedback for harness selection.</p>
-</section>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="#top"><span class="frame-mark" aria-hidden="true"><i></i><i></i><i></i></span>FrameRouter</a>
+      <nav aria-label="Project sections">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Ablation</a>
+        <a href="#citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <header class="publication wrap" id="top">
+      <h1><span class="project-name">FrameRouter:</span> Frame Budget Routing for <span class="title-term">Long-Video</span> Understanding on <span class="title-term">Video-MME-v2</span> <span class="title-term">and Beyond</span></h1>
+      <p class="venue">NeurIPS 2026</p>
+      <ul class="authors" aria-label="Authors">
+        <li>Bingjun Luo<sup>1</sup></li>
+        <li>Jialin Guo<sup>2</sup></li>
+        <li>Siqi Li<sup>1</sup></li>
+      </ul>
+      <ul class="affiliations" aria-label="Affiliations">
+        <li><sup>1</sup> Tsinghua University</li>
+        <li><sup>2</sup> Harbin Engineering University</li>
+      </ul>
+      <div class="resources" aria-label="Paper resources">
+        <a class="button primary" href="https://arxiv.org/abs/2611.23055">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M7 3h7l5 5v13H5V3h2Zm7 0v5h5M8 12h8m-8 4h8"/>
+          </svg>
+          Paper
+        </a>
+        <a class="button" href="https://github.com/bingjunluo/FrameRouter">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.09.67-3.74-1.31-3.74-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.69 2.6 1.2 3.23.92.1-.72.39-1.2.7-1.48-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.22-5.08 5.49.4.35.75 1.02.75 2.06V22c0 .29.2.64.76.53A11.1 11.1 0 0 0 12 .9z"/>
+          </svg>
+          GitHub
+        </a>
+        <a class="button star-button" href="https://github.com/bingjunluo/FrameRouter/stargazers" aria-label="FrameRouter stars on GitHub">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m12 2.8 2.8 5.7 6.3.9-4.5 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.9 9.4l6.3-.9L12 2.8Z"/>
+          </svg>
+          Star
+          <span class="star-count" id="github-star-count" hidden></span>
+        </a>
+        <button class="button" type="button" title="Hugging Face page coming soon" disabled>
+          <span class="button-icon hugging-face-icon" aria-hidden="true">🤗</span>
+          Hugging Face
+        </button>
+      </div>
+    </header>
 
-<section class="section abstract-section" id="abstract"><div class="text-container"><h2>Abstract</h2>
-<p>Video understanding agents acquire evidence through an executable harness that controls what they observe and how they use those observations. However, execution traces contain only the evidence acquired by the current harness, leaving competing explanations for failure unresolved and limiting the basis for self-improvement. We introduce <strong>Video-RSI</strong>, a framework for recursive self-improvement in which a video understanding agent uses its own language model to revise its harness. Through active video investigation, the model revisits the original training videos to test competing failure explanations with additional observations, grounding proposed changes in evidence beyond the existing trace. Cost-aware harness evolution turns these diagnoses into reusable revisions and determines which revisions to retain by considering both answer accuracy and visual cost. Across our evaluation settings on video understanding benchmarks, the evolved agent improves accuracy while processing fewer frames and achieves competitive accuracy-efficiency trade-offs against existing video understanding agents. These results demonstrate the potential for video understanding agents to improve their own evidence acquisition and use through harness evolution.</p>
-</div></section>
-<section class="section container" id="method"><h2>Method</h2><figure class="framework"><a href="/Video-RSI/assets/overview.png" data-figure="framework" aria-label="Enlarge the Video-RSI framework diagram"><img src="/Video-RSI/assets/overview.png" width="2700" height="1245" alt="Video-RSI framework: Solver execution feeds traces and results to an Editor; active video investigation diagnoses failures; private evaluation selects revisions by accuracy and visual cost." loading="lazy"></a><figcaption><strong>Overview of Video-RSI.</strong> The Solver executes the current harness. The Editor revisits training videos to investigate failures and proposes executable revisions. A private gate retains revisions based on answer accuracy and visual cost. Model weights remain frozen. <a href="/Video-RSI/assets/overview.png" data-figure="framework" class="figure-action"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg> Enlarge</a></figcaption></figure>
-<p class="method-description">The Editor gathers additional visual, transcript, and OCR evidence, then revises the agent’s prompts, tools, memory, and execution logic. Useful revisions accumulate in the executable harness and seed subsequent attempts.</p><p class="method-note">Evolution runs offline. The selected harness is frozen before evaluation on new questions.</p></section>
-<section class="section container" id="results"><h2>Quantitative Results</h2>
-<p class="section-intro">Accuracy and visual frame usage on four video understanding benchmarks.</p>
-<div class="results-grid"><table><caption>MLVU<span>Test</span></caption><colgroup><col class="method-col"><col class="metric-col"><col class="metric-col"></colgroup><thead><tr><th scope="col">Method</th><th scope="col">Accuracy ↑<small>%</small></th><th scope="col">Frames ↓<small>per question</small></th></tr></thead><tbody><tr class="baseline"><th scope="row">Initial harness</th><td>62.4</td><td>68.5</td></tr><tr class="baseline"><th scope="row">VideoSeek</th><td>68.1</td><td>83.9</td></tr><tr class="baseline"><th scope="row">VideoHarness-RSI</th><td>64.1</td><td>83.2</td></tr><tr class="ours"><th scope="row">Video-RSI (Ours)</th><td><strong>72.9</strong></td><td><strong>61.1</strong></td></tr></tbody></table><table><caption>LongVideoBench<span>Long val</span></caption><colgroup><col class="method-col"><col class="metric-col"><col class="metric-col"></colgroup><thead><tr><th scope="col">Method</th><th scope="col">Accuracy ↑<small>%</small></th><th scope="col">Frames ↓<small>per question</small></th></tr></thead><tbody><tr class="baseline"><th scope="row">Initial harness</th><td>67.7</td><td>51.6</td></tr><tr class="baseline"><th scope="row">VideoSeek</th><td>70.9</td><td>71.9</td></tr><tr class="baseline"><th scope="row">VideoHarness-RSI</th><td>68.4</td><td>92.1</td></tr><tr class="ours"><th scope="row">Video-RSI (Ours)</th><td><strong>71.1</strong></td><td><strong>41.1</strong></td></tr></tbody></table><table><caption>Video-MME<span>Long</span></caption><colgroup><col class="method-col"><col class="metric-col"><col class="metric-col"></colgroup><thead><tr><th scope="col">Method</th><th scope="col">Accuracy ↑<small>%</small></th><th scope="col">Frames ↓<small>per question</small></th></tr></thead><tbody><tr class="baseline"><th scope="row">Initial harness</th><td>73.4</td><td>38.6</td></tr><tr class="baseline"><th scope="row">VideoSeek</th><td>78.7</td><td><strong>17.8</strong></td></tr><tr class="baseline"><th scope="row">VideoHarness-RSI</th><td>69.7</td><td>92.8</td></tr><tr class="ours"><th scope="row">Video-RSI (Ours)</th><td><strong>80.0</strong></td><td>21.6</td></tr></tbody></table><table><caption>EgoSchema<span>Public subset</span></caption><colgroup><col class="method-col"><col class="metric-col"><col class="metric-col"></colgroup><thead><tr><th scope="col">Method</th><th scope="col">Accuracy ↑<small>%</small></th><th scope="col">Frames ↓<small>per question</small></th></tr></thead><tbody><tr class="baseline"><th scope="row">Initial harness</th><td>71.4</td><td>66.0</td></tr><tr class="baseline"><th scope="row">VideoSeek</th><td>73.2</td><td>72.3</td></tr><tr class="baseline"><th scope="row">VideoHarness-RSI</th><td>78.0</td><td>66.8</td></tr><tr class="ours"><th scope="row">Video-RSI (Ours)</th><td><strong>78.2</strong></td><td><strong>42.4</strong></td></tr></tbody></table></div>
-<p class="source-note">Selected comparisons from <a href="https://arxiv.org/html/2609.37950v1#S4" target="_blank" rel="noopener noreferrer">Tables 1–2</a>. VideoSeek and VideoHarness-RSI are reproduced with the same DeepSeek-V4-Pro backbone and Qwen3.6-Plus visual model.</p>
-<p class="source-note">Frames count frame inputs to successful visual-model calls per question. Offline Editor investigation is excluded; this measure does not represent total compute cost.</p>
-</section><section class="section container" id="analysis"><h2>Ablation Study</h2><div class="analysis-text"><p><strong>Active investigation.</strong> Revisiting videos improves accuracy over revision based only on existing trajectories across all four benchmarks.</p><p><strong>Cost-aware selection.</strong> Compared with an accuracy-only gate, the retained harness uses fewer frames and achieves higher accuracy across these settings.</p></div><div class="ablation-heading"><p id="ablation-table-title">Ablation results</p><p id="ablation-table-units">Accuracy (%) and frames per question.</p></div><div class="table-scroll" tabindex="0" role="region" aria-label="Ablation results for all four benchmarks"><table class="ablation-table" aria-labelledby="ablation-table-title" aria-describedby="ablation-table-units"><colgroup><col class="variant-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"><col class="ablation-metric-col"></colgroup><thead><tr><th scope="col" rowspan="2">Variant</th><th scope="colgroup" colspan="2">MLVU</th><th scope="colgroup" colspan="2">LongVideoBench</th><th scope="colgroup" colspan="2">Video-MME</th><th scope="colgroup" colspan="2">EgoSchema</th></tr><tr><th scope="col">Acc. ↑</th><th scope="col">Frames ↓</th><th scope="col">Acc. ↑</th><th scope="col">Frames ↓</th><th scope="col">Acc. ↑</th><th scope="col">Frames ↓</th><th scope="col">Acc. ↑</th><th scope="col">Frames ↓</th></tr></thead><tbody><tr class="baseline"><th scope="row">Initial harness</th><td>62.4</td><td>68.5</td><td>67.7</td><td>51.6</td><td>73.4</td><td>38.6</td><td>71.4</td><td>66.0</td></tr><tr class="baseline"><th scope="row">Trajectories only</th><td>64.7</td><td>60.3</td><td>67.2</td><td>43.1</td><td>73.7</td><td>28.5</td><td>76.6</td><td>51.8</td></tr><tr class="baseline"><th scope="row">Accuracy-only gate</th><td>67.1</td><td>81.9</td><td>69.5</td><td>66.4</td><td>74.9</td><td>43.1</td><td>77.4</td><td>60.5</td></tr><tr class="ours"><th scope="row">Video-RSI (Ours)</th><td>72.9</td><td>61.1</td><td>71.1</td><td>41.1</td><td>80.0</td><td>21.6</td><td>78.2</td><td>42.4</td></tr></tbody></table></div><p class="source-note">Source: <a href="https://arxiv.org/html/2609.37950v1#S4.T2" target="_blank" rel="noopener noreferrer">Table 2</a>. All variants share the initial harness and frozen models. Investigation and trajectory-only runs share training data and per-attempt limits.</p>
-</section>
-<section class="section container" id="evolution"><h2>Evolution Dynamics</h2><figure class="evolution-figure"><a href="/Video-RSI/assets/evolution.svg" data-figure="evolution" aria-label="Enlarge the original evolution curves"><img src="/Video-RSI/assets/evolution-page.svg" width="921" height="576" alt="Original Figure 3: accuracy and frame usage across 20 revision attempts on the development set and MLVU. Dashed vertical lines mark accepted revisions. MLVU accuracy initially drops, then recovers and improves."></a><figcaption><strong>Harness evolution over 20 revision attempts.</strong> Five revisions are accepted. Dashed lines mark accepted updates; flat segments indicate an unchanged retained harness. MLVU is evaluated retrospectively and does not guide selection. Original Figure 3 from the paper. <a href="/Video-RSI/assets/evolution.svg" data-figure="evolution" class="figure-action"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg> Enlarge</a></figcaption></figure>
-<p class="source-note">The first accepted revision accounts for most of the development-set frame reduction. Transfer is not monotonic: MLVU accuracy initially falls, then recovers through later revisions. See <a href="https://arxiv.org/html/2609.37950v1#S4.SS4" target="_blank" rel="noopener noreferrer">Section 4.4</a>.</p></section>
-<section class="section text-container citation-section" id="citation"><div class="citation-heading"><h2>BibTeX</h2><button class="copy-button" id="copy-citation" type="button"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></svg><span>Copy BibTeX</span></button></div><pre><code id="bibtex">@article{luo2026videorsi,
-  title={Video-RSI: Recursive Self-Improvement of Video Understanding Agents via Harness Evolution},
-  author={Luo, Bingjun and Guo, Jialin and Li, Siqi},
-  journal={arXiv preprint arXiv:2609.37950},
-  year={2026}
-}</code></pre><p id="copy-status" class="copy-status" role="status" aria-live="polite"></p></section>
-<dialog id="figure-dialog" aria-labelledby="figure-title"><div class="viewer-toolbar"><h2 id="figure-title">Figure</h2><div><button id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom-level">100%</output><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-reset" type="button">Fit</button><button id="close-figure" type="button" aria-label="Close figure">Close ×</button></div></div><p class="viewer-hint">Zoom in to read labels. Scroll or swipe to explore the figure.</p><div class="viewer-canvas"><img id="viewer-image" alt=""></div><a id="original-figure" target="_blank" rel="noopener">Open original figure ↗</a></dialog>
-</main>
-<footer><div class="text-container"><p><a href="https://arxiv.org/abs/2609.37950" target="_blank" rel="noopener noreferrer">arXiv:2609.37950</a><span class="footer-divider">·</span><a href="#">Back to top</a></p></div></footer>
-</body></html>
+    <figure class="overview wrap" id="overview" aria-label="Frame budget comparison">
+      <video id="overview-video" width="1920" height="716" muted loop playsinline controls preload="metadata" poster="assets/overview.jpg?v=hd30" aria-label="Animated comparison of uniform frame budgets and FrameRouter">
+        <source src="assets/overview.mp4?v=hd30" type="video/mp4">
+        <img src="assets/overview.jpg?v=hd30" width="1920" height="716" alt="A uniform baseline uses the same frame budget for all questions. FrameRouter assigns fewer, default, or more frames, keeping the same average across questions.">
+      </video>
+      <div class="figure-controls" role="group" aria-label="Animation playback">
+        <button type="button" id="play-toggle" aria-label="Play animation" title="Play animation" aria-controls="overview-video" hidden>
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m8 5 12 7-12 7z"/></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9 6v12m6-12v12"/></svg>
+        </button>
+        <button type="button" id="full-screen" aria-label="Full screen" title="Full screen" aria-controls="overview-video" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+          </svg>
+        </button>
+      </div>
+    </figure>
+
+    <section class="section wrap abstract" id="abstract" aria-labelledby="abstract-title">
+      <div class="abstract-copy">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>Long-video question answering benchmarks like Video-MME-v2 typically evaluate systems under a uniform frame budget for every question, despite stark variation in the evidence each query actually demands. We analyze this mismatch on Video-MME-v2 and find that different question subsets prefer different frozen frame-budget policies, while uniformly increasing the frame count does not reliably improve all metrics. These findings motivate fixed-mean frame-budget routing, a controlled inference setting in which each question may receive a different frame budget while the average budget matches a uniform reference. We introduce FrameRouter, a training-free test-time framework that combines an evidence-demand router, a budget-constrained allocation rule, and a frozen bank of frame-sampling policies. By controlling <em>how much</em> visual evidence each question receives while leaving the underlying samplers unchanged, FrameRouter is orthogonal to query-aware frame selection. Across Video-MME-v2 and several long-video understanding benchmarks, FrameRouter improves long-video question answering by using the same average visual budget more selectively across questions.</p>
+      </div>
+    </section>
+
+    <section class="section wrap method" id="method" aria-labelledby="method-title">
+      <div class="method-copy">
+        <h2 id="method-title">Method</h2>
+        <p>FrameRouter instantiates the fixed-mean budget assignment problem with a method-specific <strong>frozen policy bank</strong>
+          <span class="method-math method-equation">Π = {<i>π</i><sub>low</sub>, <i>π</i><sub>mid</sub>, <i>π</i><sub>high</sub>},</span>
+          where each policy uniformly samples from the full video and uses the same frozen video–language model and prompting protocol. The policies differ only in their frame budgets, with <span class="method-math"><i>B</i><sub>low</sub> &lt; <i>B</i><sub>mid</sub> &lt; <i>B</i><sub>high</sub></span>. FrameRouter does not modify the policy bank, the sampler, or the underlying model; it only decides which bank member to use for each question.</p>
+        <p>The routing pipeline has two stages. First, an <strong>evidence-demand priority parser</strong> assigns each instance two priorities: whether it is safe to compress to the low-budget policy, and whether it is worth promoting to the high-budget policy. Second, a <strong>quota-constrained allocator</strong> converts these priorities into routes over <span class="method-math">Π</span> while preserving the same dataset-level mean frame budget as the uniform reference. At inference time, FrameRouter executes only the selected policy for each question; the other bank policies are not run, so the method performs budget routing rather than late selection over candidate answers.</p>
+      </div>
+    </section>
+
+    <section class="section wrap results-section" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Quantitative Results</h2>
+      <div class="benchmark-results main-benchmark-results">
+        <h3 id="main-results-title">Table 1. Main results on Video-MME-v2</h3>
+        <p class="source-note main-results-scroll-hint">Scroll horizontally to see all metrics.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="main-results-title">
+          <table class="results-table main-results-table" aria-labelledby="main-results-title" aria-describedby="main-results-note">
+            <colgroup>
+              <col class="model-column">
+              <col class="frames-column">
+            </colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">Model</th>
+                <th scope="col" rowspan="2">Frames</th>
+                <th scope="colgroup" colspan="2">Non-Lin</th>
+                <th scope="colgroup" colspan="2">Level 1</th>
+                <th scope="colgroup" colspan="2">Level 2</th>
+                <th scope="colgroup" colspan="2">Level 3</th>
+                <th scope="colgroup" colspan="2">Consistency</th>
+                <th scope="colgroup" colspan="2">Coherence</th>
+                <th scope="colgroup" colspan="2">Avg. Acc.</th>
+              </tr>
+              <tr>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+                <th scope="col" aria-label="With subtitles">w. sub</th><th scope="col" aria-label="Without subtitles">wo sub</th>
+              </tr>
+            </thead>
+          <tbody>
+            <tr class="model-group"><th scope="rowgroup" colspan="16">Commercialization Models</th></tr>
+            <tr><th scope="row">Gemini-3-Pro</th><td>1fps</td><td>49.4</td><td>38.2</td><td>64.0</td><td>43.2</td><td>50.0</td><td>45.4</td><td>40.6</td><td>30.2</td><td>50.8</td><td>39.7</td><td>47.0</td><td>35.4</td><td>66.1</td><td>56.8</td></tr>
+            <tr><th scope="row">GPT-5</th><td>50</td><td>37.0</td><td>26.4</td><td>44.5</td><td>32.2</td><td>39.1</td><td>28.6</td><td>31.1</td><td>21.3</td><td>37.4</td><td>28.1</td><td>36.3</td><td>23.2</td><td>55.6</td><td>44.7</td></tr>
+            <tr><th scope="row">Kimi-K2.5</th><td>64</td><td>36.1</td><td>27.3</td><td>44.3</td><td>30.5</td><td>40.0</td><td>32.8</td><td>28.5</td><td>21.6</td><td>36.0</td><td>28.7</td><td>36.2</td><td>24.9</td><td>54.4</td><td>46.0</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="model-group"><th scope="rowgroup" colspan="16">Open-Source Models (Thinking)</th></tr>
+            <tr><th scope="row">MiMo-VL-7B-RL</th><td>64</td><td>19.4</td><td>11.9</td><td>24.9</td><td>16.1</td><td>18.8</td><td>12.5</td><td>16.6</td><td>9.0</td><td>18.9</td><td>12.5</td><td>20.3</td><td>10.8</td><td>36.0</td><td>27.0</td></tr>
+            <tr><th scope="row">GLM4.5V</th><td>64</td><td>21.8</td><td>13.3</td><td>26.2</td><td>14.9</td><td>21.7</td><td>14.7</td><td>19.4</td><td>11.4</td><td>20.5</td><td>14.7</td><td>24.3</td><td>10.6</td><td>39.2</td><td>29.6</td></tr>
+            <tr><th scope="row">Qwen3-VL-235B-A22B</th><td>64</td><td>26.3</td><td>15.9</td><td>32.0</td><td>19.1</td><td>27.5</td><td>16.8</td><td>22.3</td><td>13.4</td><td>26.0</td><td>17.2</td><td>27.0</td><td>13.4</td><td>44.9</td><td>33.3</td></tr>
+            <tr><th scope="row">Qwen3.5-397B-A17B</th><td>64</td><td>30.6</td><td>20.7</td><td>34.8</td><td>20.7</td><td>30.4</td><td>23.1</td><td>28.4</td><td>19.0</td><td>29.5</td><td>20.9</td><td>32.7</td><td>20.4</td><td>48.9</td><td>39.3</td></tr>
+            <tr class="ours"><th scope="row">FrameRouter</th><td>64</td><td>34.9</td><td>24.6</td><td>38.8</td><td>26.1</td><td>38.1</td><td>29.6</td><td>30.3</td><td>20.0</td><td>33.2</td><td>25.6</td><td>37.9</td><td>22.6</td><td>53.3</td><td>42.9</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="model-group"><th scope="rowgroup" colspan="16">Open-Source Models (Instruct)</th></tr>
+            <tr><th scope="row">MiMo-VL-7B-SFT</th><td>64</td><td>14.7</td><td>10.7</td><td>19.8</td><td>14.3</td><td>13.2</td><td>9.6</td><td>12.8</td><td>9.3</td><td>14.1</td><td>11.2</td><td>15.8</td><td>9.7</td><td>31.2</td><td>24.6</td></tr>
+            <tr><th scope="row">LLaVA-Video-72B</th><td>64</td><td>17.2</td><td>11.3</td><td>21.8</td><td>14.8</td><td>14.8</td><td>11.1</td><td>16.3</td><td>9.5</td><td>17.1</td><td>12.3</td><td>17.5</td><td>9.5</td><td>34.4</td><td>27.3</td></tr>
+            <tr><th scope="row">Qwen2.5-VL-72B</th><td>64</td><td>22.1</td><td>13.7</td><td>25.8</td><td>15.3</td><td>21.2</td><td>13.7</td><td>20.6</td><td>12.6</td><td>20.9</td><td>14.1</td><td>24.3</td><td>12.9</td><td>38.9</td><td>30.3</td></tr>
+            <tr><th scope="row">InternVL3.5-241B-A28B</th><td>64</td><td>23.1</td><td>15.8</td><td>28.2</td><td>18.1</td><td>23.7</td><td>16.3</td><td>19.6</td><td>14.1</td><td>23.4</td><td>17.2</td><td>22.5</td><td>13.2</td><td>41.4</td><td>32.9</td></tr>
+            <tr><th scope="row">Qwen3-VL-235B-A22B</th><td>64</td><td>25.0</td><td>16.5</td><td>30.7</td><td>20.6</td><td>25.2</td><td>16.8</td><td>21.6</td><td>13.9</td><td>25.0</td><td>17.7</td><td>25.0</td><td>14.2</td><td>43.3</td><td>33.8</td></tr>
+            <tr><th scope="row">Qwen3.5-397B-A17B</th><td>64</td><td>24.5</td><td>16.9</td><td>27.3</td><td>16.8</td><td>25.9</td><td>18.1</td><td>21.9</td><td>16.1</td><td>23.9</td><td>18.2</td><td>25.7</td><td>14.6</td><td>42.1</td><td>35.0</td></tr>
+            <tr class="ours"><th scope="row">FrameRouter</th><td>64</td><td>25.7</td><td>18.5</td><td>30.6</td><td>21.3</td><td>27.2</td><td>19.2</td><td>21.8</td><td>16.3</td><td>26.2</td><td>19.6</td><td>24.9</td><td>16.4</td><td>44.8</td><td>36.8</td></tr>
+          </tbody>
+          </table>
+        </div>
+        <p class="source-note" id="main-results-note">Group-level metrics and average accuracy (%) with and without subtitles. The uniform Qwen3.5-397B-A17B and FrameRouter runs use the same 64-frame mean budget.</p>
+      </div>
+      <div class="benchmark-results">
+        <h3>Additional benchmarks</h3>
+        <table class="results-table benchmark-table" aria-describedby="benchmark-note">
+          <caption class="visually-hidden">Accuracy in percent by benchmark and subtitle setting</caption>
+          <thead><tr><th scope="col">Benchmark</th><th scope="col">Uniform <span class="benchmark-unit">(%)</span></th><th scope="col">FrameRouter <span class="benchmark-unit">(%)</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="benchmark-name">LongVideoBench</span> <small>With subtitles</small></th><td>70.4</td><td><strong>73.1</strong></td></tr>
+            <tr><th scope="row"><span class="benchmark-name">LongVideoBench</span> <small>Without subtitles</small></th><td>68.1</td><td><strong>71.0</strong></td></tr>
+            <tr class="group-start"><th scope="row">MVBench</th><td>74.2</td><td><strong>75.4</strong></td></tr>
+            <tr class="group-start"><th scope="row">VideoMMMU</th><td>84.7</td><td><strong>86.0</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="source-note" id="benchmark-note">Qwen3.5-397B-A17B (Thinking), 64 frames per question on average. <a href="https://arxiv.org/html/2611.23055v1#S5.SS2">Table 2 of the paper</a>.</p>
+      </div>
+    </section>
+
+    <section class="section wrap ablation" id="analysis" aria-labelledby="analysis-title">
+      <h2 id="analysis-title">Ablation Study</h2>
+      <p class="section-intro">Score channels and quota sensitivity on Video-MME-v2 in Thinking mode with subtitles.</p>
+      <div class="ablation-grid">
+        <div>
+          <h3 id="score-channel-title">Score channels</h3>
+          <p class="figure-note" id="ablation-note">Accuracy in percent. All routed variants use the same route quota and mean frame budget.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="score-channel-title">
+            <table class="results-table ablation-table" aria-describedby="ablation-note">
+              <caption class="visually-hidden">Accuracy in percent by score channel</caption>
+              <thead>
+                <tr><th scope="col">Variant</th><th scope="col">Non-Lin</th><th scope="col">Consistency</th><th scope="col">Coherence</th><th scope="col">Avg. acc.</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Uniform</th><td>30.60</td><td>29.50</td><td>32.70</td><td>48.90</td></tr>
+                <tr><th scope="row">High-only</th><td>33.94</td><td>33.10</td><td>35.47</td><td>53.03</td></tr>
+                <tr><th scope="row">Low-only</th><td>34.64</td><td>32.86</td><td>37.91</td><td>52.66</td></tr>
+                <tr class="ours"><th scope="row">FrameRouter</th><td>34.86</td><td>33.20</td><td>37.93</td><td>53.34</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="results-figure">
+          <img src="assets/quota-sensitivity.png" width="1188" height="720" alt="Accuracy curves show the effect of varying the high-route quota at the same mean frame budget." loading="lazy" decoding="async">
+          <figcaption><strong>Quota sensitivity</strong> Performance across high-route quotas at the same mean frame budget.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section wrap router-behavior" id="router-behavior" aria-labelledby="router-behavior-title">
+      <h2 id="router-behavior-title">Router Behavior</h2>
+      <p class="section-intro">Video-MME-v2 in Thinking mode with subtitles.</p>
+      <div class="router-figures">
+        <figure class="results-figure distribution-figure">
+          <img src="assets/route-distribution.png" width="1587" height="1031" alt="Stacked bars show the proportions of low-, mid-, and high-budget routes for each question group and level." loading="lazy" decoding="async">
+          <figcaption><strong>Route distribution</strong> Low, mid, and high route shares by question group and level.</figcaption>
+        </figure>
+        <figure class="results-figure" id="policy-bank-title">
+          <div class="recovery-chart" id="recovery-chart">
+            <svg class="recovery-ring" viewBox="17 17 236 236" role="img" aria-labelledby="recovery-title recovery-desc">
+              <title id="recovery-title">29.8% of mid-budget errors recoverable</title>
+              <desc id="recovery-desc">10.3 percent corrected by low only, 9.4 by both, 10.1 by high only, and 70.2 by neither.</desc>
+              <circle class="ring-ticks" cx="135" cy="135" r="110" pathLength="120"/>
+              <circle class="ring-inner" cx="135" cy="135" r="64"/>
+              <circle class="ring-track" cx="135" cy="135" r="85"/>
+              <path class="ring-segment low" pathLength="1" d="M135 50 A85 85 0 0 1 186.249 67.1875"/>
+              <path class="ring-segment both" pathLength="1" d="M186.249 67.1875 A85 85 0 0 1 215.3304 107.2145"/>
+              <path class="ring-segment high" pathLength="1" d="M215.3304 107.2145 A85 85 0 0 1 216.1635 160.2485"/>
+              <path class="ring-segment neither" pathLength="1" d="M216.1635 160.2485 A85 85 0 1 1 135 50"/>
+              <circle class="ring-highlight" cx="135" cy="135" r="108" pathLength="100" transform="rotate(-90 135 135)"/>
+              <g class="ring-center" text-anchor="middle" aria-hidden="true">
+                <text class="ring-value" x="135" y="136">29.8%</text>
+                <text class="ring-label" x="135" y="158">recoverable</text>
+              </g>
+            </svg>
+            <dl class="ring-key">
+              <div class="low"><dt>Low only</dt><dd>10.3%</dd></div>
+              <div class="both"><dt>Both</dt><dd>9.4%</dd></div>
+              <div class="high"><dt>High only</dt><dd>10.1%</dd></div>
+              <div class="neither"><dt>Neither</dt><dd>70.2%</dd></div>
+            </dl>
+          </div>
+          <figcaption class="recovery-caption">
+            <span><strong>Mid-budget error recovery</strong> Share of mid-budget errors corrected by at least one neighboring budget.</span>
+            <button type="button" class="ring-replay" id="ring-replay" aria-label="Replay the ring animation" title="Replay animation" aria-controls="recovery-chart" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/>
+              </svg>
+            </button>
+          </figcaption>
+        </figure>
+      </div>
+      <details class="correction-details">
+        <summary>Correction matrices</summary>
+        <figure class="results-figure">
+          <img src="assets/budget-correction-matrices.png" width="1921" height="1090" alt="Pairwise correction matrices are split by question group and level, with a percentage color scale." loading="lazy" decoding="async">
+          <figcaption>Rows denote the correct policy and columns the incorrect policy.</figcaption>
+        </figure>
+      </details>
+    </section>
+
+    <section class="section wrap citation" id="citation" aria-labelledby="citation-title">
+      <div class="citation-heading">
+        <h2 id="citation-title">BibTeX</h2>
+        <button class="button" id="copy-citation" type="button" hidden>Copy BibTeX</button>
+      </div>
+      <pre><code id="bibtex">@article{luo2026framerouter,
+  title   = {{FrameRouter}: Frame Budget Routing for Long-Video Understanding on {Video-MME-v2} and Beyond},
+  author  = {Luo, Bingjun and Guo, Jialin and Li, Siqi},
+  journal = {arXiv preprint arXiv:2611.23055},
+  year    = {2026}
+}</code></pre>
+      <p class="visually-hidden" id="copy-status" role="status"></p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="#top"><span class="frame-mark" aria-hidden="true"><i></i><i></i><i></i></span>FrameRouter</a>
+    <p>NeurIPS 2026</p>
+  </footer>
+</body>
+</html>

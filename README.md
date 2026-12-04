@@ -1,249 +1,129 @@
 <div align="center">
 
-# Video-RSI: Recursive Self-Improvement of Video Understanding Agents via Harness Evolution
+# FrameRouter: Frame Budget Routing for Long-Video Understanding on Video-MME-v2 and Beyond
 
 Bingjun Luo · Jialin Guo · Siqi Li
 
-[![Project Page](https://img.shields.io/badge/Project-Page-387e66)](https://bingjunluo.github.io/Video-RSI/)
-[![Hugging Face](https://img.shields.io/badge/Hugging_Face-Paper-ffd21e)](https://huggingface.co/papers/2609.37950)
-[![arXiv](https://img.shields.io/badge/arXiv-2609.37950-b31b1b.svg)](https://arxiv.org/abs/2609.37950)
-[![Papers with Code](https://paperswithcode.co/api/v1/papers/2609.37950/leaderboard-badge.svg?eval=36016&live=1)](https://paperswithcode.co/api/v1/papers/2609.37950/leaderboard-badge-link?eval=36016)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![NeurIPS 2026](https://img.shields.io/badge/NeurIPS-2026-6f42c1.svg)
+[![arXiv · 2611.23055](https://img.shields.io/badge/arXiv-2611.23055-b31b1b.svg)](https://arxiv.org/abs/2611.23055)
+[![Project Page](https://img.shields.io/badge/Project%20Page-0E7490.svg)](https://bingjunluo.github.io/FrameRouter/)
+[![Dataset · Video-MME-v2](https://img.shields.io/badge/Dataset-Video--MME--v2-387e66.svg)](https://huggingface.co/datasets/MME-Benchmarks/Video-MME-v2/tree/main)
+[![Code license · MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](#license)
 
-[Run the Final Harness](#quick-start) · [Overview](#overview) · [Evaluation](#evaluation) · [Method to Code](#method-to-code) · [Results](#results) · [Harness Evolution](#harness-evolution) · [Citation](#citation)
+[Overview](#overview) · [Quick Start](#quick-start) · [Evaluation](#evaluation) · [Method to Code](#method-to-code) · [Results](#results) · [Citation](#citation)
 
 </div>
 
 ## Updates
 
-- [2026/10/13] Added the [project page](https://bingjunluo.github.io/Video-RSI/) and updated the README with a workflow animation and a [Quick Start guide](#quick-start).
-- [2026/09/30] Released the Video-RSI code.
-- [2026/09/30] Published the [Video-RSI preprint on arXiv](https://arxiv.org/abs/2609.37950).
+- [2026/12/03] Released the FrameRouter code.
+- [2026/09/28] Accepted to NeurIPS 2026.
 
 ## Overview
 
-Video-RSI improves video understanding agents by evolving their executable
-harnesses while keeping model weights frozen. The Editor investigates training
-failures by revisiting videos, then turns the evidence into reusable code changes.
+FrameRouter is a training-free method for long-video question answering. A text-only router estimates evidence demand from the question and its answer choices. An allocator assigns a frame budget to each question while matching the uniform baseline's average. A frozen vision-language model answers each question once using frames sampled uniformly from the full video at the assigned budget.
 
-[![Video-RSI workflow: Solver execution, active investigation, harness revision, and cost-aware selection.](docs/assets/workflow.gif?v=ab1cb4f00a)](https://bingjunluo.github.io/Video-RSI/)
-
-### Key Features
-
-- **Active video investigation:** acquire new visual, transcript, and OCR evidence to diagnose training failures.
-- **Executable harness evolution:** revise prompts, tools, memory, and execution logic.
-- **Cost-aware selection:** retain revisions through paired accuracy and visual-frame evaluation on a private Gate set.
+[![FrameRouter compares fixed and question-dependent frame budgets at the same average budget.](assets/overview.gif)](assets/overview.gif)
 
 ## Quick Start
 
-### Run the final harness
+Run the commands below from the repository root with Python 3.10 or newer. The client sends requests to a running model server.
 
-The following steps run the released `artifacts/final_harness` on your videos. Both startup checking and inference explicitly select it with `--candidate artifacts/final_harness`.
-
-### 1. Install
-
-Use **Linux (x86_64 or aarch64) and Python 3.12**. Production execution requires an available Landlock interface and `libseccomp.so.2`; the runtime fails if isolation cannot be established.
-
-Clone the repository, then install the pinned Python dependencies:
+### 1. Install client dependencies
 
 ```bash
-git clone https://github.com/bingjunluo/Video-RSI.git
-cd Video-RSI
-python3.12 -m venv .venv
+python3.10 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r solver_full_workspace/requirements-lock.txt
+python -m pip install -r requirements.txt
 ```
 
-### 2. Configure the models and OCR
+### 2. Prepare Video-MME-v2
 
-Set `API_BASE` and `API_KEY` in the shell used to run the commands:
+Get the metadata, video archives, and `subtitle.zip` from the [Video-MME-v2 dataset](https://huggingface.co/datasets/MME-Benchmarks/Video-MME-v2/tree/main). Extract the videos and subtitles before running the script. Keep the rows in `test.parquet` in their original order so the evaluator can score the original four-question groups.
+
+| Variable | What to set |
+| --- | --- |
+| `PARQUET` | Path to the metadata file, for example `/path/to/Video-MME-v2/test.parquet` |
+| `VIDEO_DIR` | Directory containing `<video_id>.mp4`, for example `001.mp4` |
+| `SUBTITLE_DIR` | Directory containing `<video_id>.jsonl`, for example `001.jsonl` |
+
+Use the `video_id` values from the metadata as filenames, including any leading zeros. The subtitle JSONL uses `text`, `start_time`, and `end_time` per line, with timestamps in seconds.
+
+### 3. Connect the model server
+
+Start a Qwen3.5 vision-language model on a [vLLM OpenAI-compatible server](https://docs.vllm.ai/en/latest/features/multimodal_inputs/). For the paper's Qwen3.5-397B-A17B checkpoint, see the serving example in the [model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B#vllm). Use the served model name as `MODEL`. The default pipeline sends up to 96 images in one request and uses the `enable_thinking` chat-template option. Configure the server to accept this number of images, with enough context for the images, subtitles, question, and model response.
 
 ```bash
-export API_BASE="https://your-provider.example/v1"
-export API_KEY="YOUR_API_KEY"
+export PARQUET="/path/to/Video-MME-v2/test.parquet"
+export VIDEO_DIR="/path/to/Video-MME-v2/videos"
+export SUBTITLE_DIR="/path/to/Video-MME-v2/subtitles"
+export OPENAI_BASE_URL="http://127.0.0.1:8000/v1"
+export MODEL="qwen35-think"
 ```
 
-Replace both placeholders with your own provider settings.
-`API_BASE` is the HTTPS API root (e.g., `https://api.example.com/v1`), without `/chat/completions`.
-The default models are **DeepSeek-V4-Pro** and **Qwen3.6-Plus**; settings are in
-[`config.example.json`](config.example.json).
-After generating the configuration below, edit `services.deepseek.request_model` and `services.qwen.request_model` in `config.local.json` to match the IDs supported by your provider.
+Replace the three example paths and set the endpoint to your server's API base URL. Set `OPENAI_API_KEY` in your shell if the server requires authentication.
 
-Prepare local RapidOCR 3.9.2 PP-OCRv6 SMALL (CH) detection and recognition models,
-then generate a configuration with their directory:
+### 4. Run the full benchmark
 
 ```bash
-python configure.py \
-  --output config.local.json \
-  --ocr-model-root /path/to/ocr-models
+OUTPUT_DIR=results/framerouter_think_sub bash framerouter/run_videommev2.sh
 ```
 
-`configure.py` writes a new configuration; it does not download OCR models or call model APIs. Choose a new output filename if the configuration already exists.
-
-Commands with `--allow-provider-calls` use paid model APIs. Solver-only inference does not require the separate DeepSeek Harness / Node.js dependency.
-
-### 3. Check startup
-
-On the Linux machine where inference will run:
-
-```bash
-python -m solver_full_workspace.cli preflight \
-  --config config.local.json \
-  --candidate artifacts/final_harness
-```
-
-This checks candidate startup and isolation without model calls. It does not verify API access, video decoding, or OCR inference.
-
-### 4. Prepare inputs and run inference
-
-Provide JSONL inputs with `sample_id`, `question`, `options` (letter-to-text
-mapping), `duration` (seconds), and an absolute `video_path`.
-Each `sample_id` must be unique. Do not include answer labels in inference inputs.
-Optional `asr_path` loads precomputed timestamped transcripts: JSON with a `segments` list containing `start`, `end`, and `text`. Transcription is not performed by this command.
-
-<details>
-<summary>Input format example</summary>
-
-Save one JSON object per line in `items.jsonl`. Replace the example values
-with your video's question, choices, actual duration, and absolute file path.
-Keep answers in the separate labels file used for evaluation.
-
-```json
-{"sample_id":"video_001_q1","question":"What does the person do after entering the room?","options":{"A":"Sits on a chair","B":"Opens a window","C":"Picks up a book","D":"Leaves the room"},"duration":120.0,"video_path":"/path/to/videos/video_001.mp4"}
-```
-
-</details>
-
-Run inference with the released final harness:
-
-```bash
-python run_batch.py \
-  --config config.local.json \
-  --candidate artifacts/final_harness \
-  --items /path/to/items.jsonl \
-  --output-dir outputs/final-harness \
-  --allow-provider-calls
-```
-
-Predictions are saved to `outputs/final-harness/results.json`; use them in [Evaluation](#evaluation) below. The output directory must be new.
-
-For an Initial-harness baseline, omit `--candidate` and use a different output directory. Omitting this flag does **not** select the final harness.
+The wrapper runs the Thinking configuration with interleaved subtitles and a mean budget of 64 frames. The paper's main Video-MME-v2 experiments use Qwen3.5-397B-A17B. See the [supplementary README](framerouter/README.md) for the original experiment environment and code layout.
 
 ## Evaluation
 
-Provide labels as separate JSONL records containing `sample_id` and `answer`:
+The full benchmark command runs question routing, answer inference, and Video-MME-v2 scoring. The `nframe` column in `routes.tsv` records the allocated budget and averages 64 with the default settings.
 
-```bash
-python score.py \
-  --items /path/to/items.jsonl \
-  --predictions outputs/final-harness/results.json \
-  --labels /path/to/labels.jsonl \
-  --output outputs/final-harness/metrics.json
-```
+The answer stage uses the prompt format from the official Video-MME-v2 evaluation script. The `framerouter/scoring.py` module wraps Video-MME-v2 scoring.
 
-Reports accuracy and mean successful visual-call frame inputs per question.
+### Output files
+
+| File | Contents |
+| --- | --- |
+| `parser.tsv` | Per-question routing scores |
+| `routes.tsv` | Selected route and frame budget for each question |
+| `predictions.tsv` | Predicted answers and raw model responses |
+| `predictions_scored.tsv` | Per-question scores |
+| `predictions_rating.json` | Aggregate Video-MME-v2 group scores |
 
 ## Method to Code
 
-Paths beginning with `engine/` below are under [`solver_full_workspace/engine/`](solver_full_workspace/engine/).
-
-| Component | Implementation | Entry point |
-| :--- | :--- | :--- |
-| Final Solver | [final harness](artifacts/final_harness/main.py) | `solve` |
-| Batch inference | [run_batch.py](run_batch.py) | `run_batch` |
-| Editor session | [engine/editor.py](solver_full_workspace/engine/editor.py) | `DeepSeekEditor` |
-| Active investigation | [engine/investigation.py](solver_full_workspace/engine/investigation.py) | `Investigation.execute` |
-| Evolution loop | [engine/evolve.py](solver_full_workspace/engine/evolve.py) | `Evolution.one_round` |
-| Gate selection | [engine/evolve.py](solver_full_workspace/engine/evolve.py) | `gate_decision` |
-| Scoring | [score.py](score.py) | `score` |
-| Frame accounting | [engine/frame_cost.py](solver_full_workspace/engine/frame_cost.py) | `cost_usage` |
-
-## Harness Evolution
-
-After installing [DeepSeek Harness](dependencies/deepseek-harness/README.md),
-create a separate evolution configuration:
-
-```bash
-python configure.py \
-  --output config.evolution.local.json \
-  --ocr-model-root /path/to/ocr-models \
-  --harness-root /path/to/deepseek-harness \
-  --node-binary /absolute/path/to/node
-```
-
-Update the model IDs in `config.evolution.local.json` for your provider, as in Quick Start step 2.
-
-Sample LVBench training and Gate inputs:
-
-```bash
-python prepare_lvbench.py \
-  --metadata /path/to/lvbench/video_info.meta.jsonl \
-  --video-dir /path/to/lvbench/videos \
-  --output-dir data/lvbench-split
-```
-
-Defaults are **216 training questions and 72 video-disjoint Gate questions**.
-Videos are named `<video ID>.mp4`; optional `--asr-dir` attaches existing
-`<video ID>.json` transcripts.
-
-Initialize from the Initial harness and run evolution:
-
-```bash
-python -m solver_full_workspace.cli init \
-  --root evolution/run-01 \
-  --config config.evolution.local.json \
-  --datasets data/lvbench-split/datasets.json
-
-python -m solver_full_workspace.cli run \
-  --root evolution/run-01 \
-  --rounds 20 \
-  --allow-provider-calls
-```
-
-Accepted harnesses are saved under `evolution/run-01/versions/`;
-`current.json` identifies the retained version. Use any saved version with
-`run_batch.py --candidate /path/to/version`. Run each command with `--help`
-for additional options.
+| Component | Implementation |
+| --- | --- |
+| Question-only evidence-demand routing | [router_prompt.py](framerouter/framerouter/router_prompt.py) · [router.py](framerouter/framerouter/router.py) |
+| Fixed-mean frame budget allocation | [allocation.py](framerouter/framerouter/allocation.py) |
+| Full-video uniform sampling and selected-budget inference | [policy.py](framerouter/framerouter/policy.py) · [inference helpers](exp_scripts/test_video_mme_v2_openai.py) |
+| Video-MME-v2 scoring | [scoring.py](framerouter/framerouter/scoring.py) |
+| End-to-end pipeline | [pipeline.py](framerouter/framerouter/pipeline.py) · [run_videommev2.sh](framerouter/run_videommev2.sh) |
 
 ## Results
 
-Comparison of the Initial harness and Video-RSI, as reported in the paper.
+Thinking accuracy from Tables 1–2 of the [paper](https://arxiv.org/abs/2611.23055), using Qwen3.5-397B-A17B at a mean budget of 64 frames per question.
 
-### Accuracy (%) ↑
+| Benchmark | Setting | Uniform 64 (%) | FrameRouter (%) |
+| --- | --- | ---: | ---: |
+| Video-MME-v2 | With subtitles | 48.9 | **53.3** |
+| Video-MME-v2 | Without subtitles | 39.3 | **42.9** |
+| LongVideoBench | With subtitles | 70.4 | **73.1** |
+| LongVideoBench | Without subtitles | 68.1 | **71.0** |
+| MVBench | — | 74.2 | **75.4** |
+| VideoMMMU | — | 84.7 | **86.0** |
 
-| Benchmark | Split | Initial | Video-RSI |
-| :--- | :--- | ---: | ---: |
-| MLVU | Test | `62.4` | **`72.9`** |
-| LongVideoBench | Long val | `67.7` | **`71.1`** |
-| Video-MME | Long | `73.4` | **`80.0`** |
-| EgoSchema | Public subset | `71.4` | **`78.2`** |
-
-### Mean visual frames per question ↓
-
-| Benchmark | Split | Initial | Video-RSI |
-| :--- | :--- | ---: | ---: |
-| MLVU | Test | `68.5` | **`61.1`** |
-| LongVideoBench | Long val | `51.6` | **`41.1`** |
-| Video-MME | Long | `38.6` | **`21.6`** |
-| EgoSchema | Public subset | `66.0` | **`42.4`** |
-
-Frames are mean frame inputs to successful visual-model calls per question. This metric excludes offline Editor investigation and is not total compute cost. The models remain frozen; the comparison uses DeepSeek-V4-Pro and Qwen3.6-Plus.
-
-See the [paper, Tables 1–2](https://arxiv.org/html/2609.37950v1#S4) and [project page](https://bingjunluo.github.io/Video-RSI/#results) for comparisons and ablations. These are paper-reported results, not measurements from running this README.
+The Quick Start runs FrameRouter on Video-MME-v2 with interleaved subtitles. The paper describes the other evaluation settings.
 
 ## Citation
 
 ```bibtex
-@article{luo2026videorsi,
-  title={Video-RSI: Recursive Self-Improvement of Video Understanding Agents via Harness Evolution},
-  author={Luo, Bingjun and Guo, Jialin and Li, Siqi},
-  journal={arXiv preprint arXiv:2609.37950},
-  year={2026}
+@article{luo2026framerouter,
+  title   = {{FrameRouter}: Frame Budget Routing for Long-Video Understanding on {Video-MME-v2} and Beyond},
+  author  = {Luo, Bingjun and Guo, Jialin and Li, Siqi},
+  journal = {arXiv preprint arXiv:2611.23055},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2611.23055}
 }
 ```
 
 ## License
 
-Video-RSI is released under the [MIT License](LICENSE).
-Third-party components retain their respective licenses.
-
+The [MIT License](LICENSE) covers the original FrameRouter code and documentation in `framerouter/`, along with `README.md`, `requirements.txt`, and `CITATION.cff`.
